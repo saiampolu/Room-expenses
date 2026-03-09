@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: Auth-service
+
+  config:
+    import: optional:configserver:http://localhost:5555
+    profiles:
+      active: dev
+
+
