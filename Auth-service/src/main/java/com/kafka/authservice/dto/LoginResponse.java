@@ -12,4 +12,5 @@ public class LoginResponse {
     private String address;
     private String userType;
     private String role;
+    private String access_token;
 }
