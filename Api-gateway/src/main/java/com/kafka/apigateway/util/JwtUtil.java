@@ -11,9 +11,9 @@ import java.security.Key;
 @Component
 public class JwtUtil {
     private final static String secretkey = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    byte[] keybyte = secretkey.getBytes();
+    Key key = Keys.hmacShaKeyFor(keybyte);
     public boolean validateToken(String token){
-        byte[] keybytes = secretkey.getBytes();
-        Key key = Keys.hmacShaKeyFor(keybytes);
         try{
             Jwts.parserBuilder()
                     .setSigningKey(key)
@@ -27,6 +27,6 @@ public class JwtUtil {
     }
 
     public Claims getClaims(String token){
-        return Jwts.parser().setSigningKey(secretkey).parseClaimsJws(token).getBody();
+        return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
     }
 }

@@ -6,7 +6,9 @@ import lombok.Data;
 @Data
 @Builder
 public class LoginResponse {
-    private int userId;
+    private int status;
+    private String message;
+    private String userId;
     private String user_name;
     private String mobilenumber;
     private String address;

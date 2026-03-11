@@ -1,9 +1,12 @@
 package com.kafka.apigateway.filter;
 
 import com.kafka.apigateway.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
+import org.apache.hc.core5.http.impl.nio.ServerHttp1IOEventHandler;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
@@ -39,8 +42,17 @@ public class JwtAuthenticationFilter implements WebFilter {
         if(!jwtUtil.validateToken(token)){
             return unauthorize(exchange);
         }
+
+        Claims claims = jwtUtil.getClaims(token);
+
+        ServerHttpRequest request = (ServerHttpRequest) exchange.getRequest()
+                .mutate()
+                .header("X-User",claims.getSubject())
+                .header("X-Role",claims.get("role").toString())
+                .build();
+
         Authentication auth = new UsernamePasswordAuthenticationToken(token,null, List.of());
-        return chain.filter(exchange)
+        return chain.filter(exchange.mutate().request(request).build())
                 .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth));
     }
 

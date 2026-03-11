@@ -16,17 +16,30 @@ import java.util.Date;
 public class JwtUtil {
 
     private final String secretkey = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    private final long EXPIRATIONT_TIME = 1000*60*60;
+    private final long EXPIRATION_TIME = 1000*60*60;
+    private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000*60*60*24*7;
 
-    public String generateToken(String username, String role){
+    public String generateAccessToken(String username, String role, String userId){
         byte[] keybytes = secretkey.getBytes();
         Key key = Keys.hmacShaKeyFor(keybytes);
         return Jwts.builder()
                 .setSubject(username)
                 .claim("role",role)
+                .claim("user-Id",userId)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATIONT_TIME))
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(SignatureAlgorithm.HS256, key)
+                .compact();
+    }
+
+    public String generateRefreshToken(String username){
+        byte[] keybyte = secretkey.getBytes();
+        Key key = Keys.hmacShaKeyFor(keybyte);
+        return Jwts.builder()
+                .setSubject(username)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis()+REFRESH_TOKEN_EXPIRATION_TIME))
+                .signWith(SignatureAlgorithm.HS256, keybyte)
                 .compact();
     }
 }
